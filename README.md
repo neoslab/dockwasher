@@ -124,7 +124,8 @@ The script includes several safety mechanisms to reduce the risk of accidental d
 Before performing any operation, DockWasher verifies that Docker is installed and accessible:
 
 ```bash
-if ! command -v docker >/dev/null 2>&1; then
+if ! command -v docker >/dev/null 2>&1; 
+then
     echo "Error: Docker is not installed or not in PATH."
     return 1
 fi
@@ -135,7 +136,8 @@ fi
 The script checks whether the Docker daemon is available:
 
 ```bash
-if ! docker info >/dev/null 2>&1; then
+if ! docker info >/dev/null 2>&1;
+then
     echo "Error: Docker daemon is unavailable."
     return 1
 fi
@@ -159,7 +161,8 @@ Before performing any destructive operation, the script requests explicit confir
 ```bash
 read -r -p "Are you sure? (y/N): " confirm
 
-if [[ "$confirm" != "y" ]]; then
+if [[ "$confirm" != "y" ]]; 
+then
     echo "Aborted."
     return 1
 fi
