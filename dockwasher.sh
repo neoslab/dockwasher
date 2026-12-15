@@ -1,9 +1,4 @@
-
 #!/usr/bin/env bash
-
-# DockWasher - Docker Data Cleaner
-# Permanently removes Docker resources from the selected Docker daemon.
-
 set -uo pipefail
 
 # Global cleanup status
@@ -12,7 +7,7 @@ FAILED=0
 # --------------------------------------
 # Docker availability check
 # --------------------------------------
-checkdocker() 
+checkdocker()
 {
     if ! command -v docker >/dev/null 2>&1;
     then
@@ -20,21 +15,24 @@ checkdocker()
         return 1
     fi
 
-    if ! docker info >/dev/null 2>&1; 
+    if ! docker info >/dev/null 2>&1;
     then
         echo "Error: Docker daemon is unavailable."
         echo "Please ensure Docker is running and accessible."
         return 1
     fi
+
+    return 0
 }
 
 # --------------------------------------
 # Display Docker environment
 # --------------------------------------
-warnshow() 
+warnshow()
 {
-    # Define `context`
+    # Define context
     local context
+
     context=$(docker context show 2>/dev/null || echo "unknown")
 
     echo
@@ -58,32 +56,34 @@ warnshow()
 # --------------------------------------
 # Confirmation prompt
 # --------------------------------------
-cleanconfirm() 
+cleanconfirm()
 {
-    # Define `confirm`
+    # Define confirm
     local confirm
-    read -r -p "Are you sure? (y/N): " confirm
 
+    read -r -p "Are you sure? (y/N): " confirm
     if [[ "$confirm" != "y" ]]; 
     then
         echo "Aborted."
         return 1
     fi
+
+    return 0
 }
 
 # --------------------------------------
 # Cleanup helper
 # --------------------------------------
-cleanstep() 
+cleanstep()
 {
-    # Define `description`
+    # Define description
     local description="$1"
     shift
 
     echo
     echo "$description"
 
-    if "$@"; 
+    if "$@";
     then
         echo "Done."
     else
@@ -95,12 +95,12 @@ cleanstep()
 # --------------------------------------
 # Stop running containers
 # --------------------------------------
-stopcontainers() 
+stopcontainers()
 {
-    # Define `containers`
+    # Define containers
     local containers=()
-    mapfile -t containers < <(docker ps -q)
 
+    mapfile -t containers < <(docker ps -q)
     if ((${#containers[@]})); 
     then
         docker stop "${containers[@]}"
@@ -112,12 +112,12 @@ stopcontainers()
 # --------------------------------------
 # Remove all containers
 # --------------------------------------
-removecontainers() 
+removecontainers()
 {
-    # Define `containers`
+    # Define containers
     local containers=()
-    mapfile -t containers < <(docker ps -aq)
 
+    mapfile -t containers < <(docker ps -aq)
     if ((${#containers[@]})); 
     then
         docker rm -f "${containers[@]}"
@@ -129,14 +129,12 @@ removecontainers()
 # --------------------------------------
 # Remove all images
 # --------------------------------------
-removeimages() 
+removeimages()
 {
-    # Define `images`
+    # Define images
     local images=()
-    mapfile -t images < <(
-        docker image ls -aq --no-trunc | sort -u
-    )
 
+    mapfile -t images < <(docker image ls -aq --no-trunc | sort -u)
     if ((${#images[@]})); 
     then
         docker image rm -f "${images[@]}"
@@ -148,12 +146,12 @@ removeimages()
 # --------------------------------------
 # Remove all volumes
 # --------------------------------------
-removevolumes() 
+removevolumes()
 {
-    # Define `volumes`
+    # Define volumes
     local volumes=()
-    mapfile -t volumes < <(docker volume ls -q)
 
+    mapfile -t volumes < <(docker volume ls -q)
     if ((${#volumes[@]})); 
     then
         docker volume rm -f "${volumes[@]}"
@@ -165,19 +163,16 @@ removevolumes()
 # --------------------------------------
 # Remove user-defined networks
 # --------------------------------------
-removenetworks() 
+removenetworks()
 {
-    # Define `networks`
+    # Define networks
     local networks=()
 
-    # Define `network`
+    # Define network
     local network
 
-    mapfile -t networks < <(
-        docker network ls --format '{{.Name}}'
-    )
-
-    for network in "${networks[@]}"; 
+    mapfile -t networks < <(docker network ls --format '{{.Name}}')
+    for network in "${networks[@]}";
     do
         case "$network" in
             bridge|host|none)
@@ -191,13 +186,15 @@ removenetworks()
             return 1
         fi
     done
+
     echo "User-defined networks processed."
+    return 0
 }
 
 # --------------------------------------
 # Remove Docker build cache
 # --------------------------------------
-removecache() 
+removecache()
 {
     docker builder prune -a -f
 }
@@ -205,7 +202,7 @@ removecache()
 # --------------------------------------
 # Run Docker system prune
 # --------------------------------------
-systemprune() 
+systemprune()
 {
     docker system prune -a --volumes -f
 }
@@ -213,7 +210,7 @@ systemprune()
 # --------------------------------------
 # Final cleanup report
 # --------------------------------------
-reportshow() 
+reportshow()
 {
     echo
     echo "======================================"
@@ -233,9 +230,9 @@ reportshow()
 # --------------------------------------
 # Main execution
 # --------------------------------------
-dockwasher() 
+dockwasher()
 {
-    if ! checkdocker; 
+    if ! checkdocker;
     then
         return 1
     fi
@@ -256,6 +253,8 @@ dockwasher()
     cleanstep "Removing Docker build cache..." removecache
     cleanstep "Running final Docker system prune..." systemprune
     reportshow
+
+    echo "Exiting in 2 seconds..."
     sleep 2
 
     return "$FAILED"
@@ -264,7 +263,7 @@ dockwasher()
 # --------------------------------------
 # Main entry point
 # --------------------------------------
-main() 
+main()
 {
     dockwasher
 }
