@@ -62,7 +62,7 @@ cleanconfirm()
     # Define confirm
     local confirm
 
-    read -r -p "Are you sure? (y/N): " confirm
+    read -r -p "Are you sure? [y/N]: " confirm
     if [[ "$confirm" != "y" ]]; 
     then
         echo "Aborted."
