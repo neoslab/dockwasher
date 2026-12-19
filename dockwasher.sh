@@ -81,9 +81,7 @@ cleanstep()
     local description="$1"
     shift
 
-    echo
     echo "$description"
-
     if "$@";
     then
         echo "Done."
